@@ -25,7 +25,7 @@ jobs:
           - test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7
-      - uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # ratchet:jdx/mise-action@v5
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # ratchet:jdx/mise-action@v5
       - name: Ensure rust components are installed
         # mise's cached rust install can be missing rustfmt/clippy on cache hit (components aren't re-added on restore).
         run: rustup component add rustfmt clippy
@@ -43,7 +43,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7
-      - uses: nais/platform-build-push-sign@07a21e2293624a78499c79eeea3ce6d314f8a8d9 # ratchet:nais/platform-build-push-sign@main
+      - uses: nais/platform-build-push-sign@ae0236075640e67d9df9222cd5acb6a10fe99a76 # ratchet:nais/platform-build-push-sign@main
         id: build_push_sign
         with:
           name: texas
@@ -57,7 +57,7 @@ jobs:
         run: hack/smoke.sh "ghcr.io/nais/texas:${{ steps.build_push_sign.outputs.version }}" linux/amd64
       - name: Smoke test image (arm64, via QEMU)
         run: hack/smoke.sh "ghcr.io/nais/texas:${{ steps.build_push_sign.outputs.version }}" linux/arm64
-      - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # ratchet:azure/setup-helm@v5
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # ratchet:azure/setup-helm@v5
         name: 'Setup Helm'
         with:
           version: '3.16.3'
