@@ -1,7 +1,7 @@
 use log::{error, info};
 use std::process::ExitCode;
 use texas::http::server::Server;
-use texas::telemetry::init_tracing_subscriber;
+use texas::telemetry::{BUILD_COMMIT, init_tracing_subscriber};
 
 #[tokio::main]
 async fn main() -> ExitCode {
@@ -21,7 +21,7 @@ async fn main() -> ExitCode {
     info!(
         "Starting {} {} built on {}",
         env!("CARGO_PKG_NAME"),
-        env!("CARGO_PKG_VERSION"),
+        BUILD_COMMIT,
         env!("BUILD_TIME")
     );
 

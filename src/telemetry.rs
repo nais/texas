@@ -25,11 +25,15 @@ use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
 use tracing_subscriber::{EnvFilter, Layer};
 
+/// Git commit the binary was built from, set by the image build.
+pub const BUILD_COMMIT: &str = match option_env!("TEXAS_BUILD_COMMIT") {
+    Some(commit) => commit,
+    None => "dev",
+};
+
 static METER: LazyLock<Meter> = LazyLock::new(|| {
     global::meter_with_scope(
-        InstrumentationScope::builder(env!("CARGO_PKG_NAME"))
-            .with_version(env!("CARGO_PKG_VERSION"))
-            .build(),
+        InstrumentationScope::builder(env!("CARGO_PKG_NAME")).with_version(BUILD_COMMIT).build(),
     )
 });
 
@@ -274,7 +278,7 @@ fn resource() -> Resource {
     Resource::builder()
         .with_service_name(env!("CARGO_PKG_NAME"))
         .with_attributes([
-            KeyValue::new(SERVICE_VERSION, env!("CARGO_PKG_VERSION")),
+            KeyValue::new(SERVICE_VERSION, BUILD_COMMIT),
             KeyValue::new("service.build_time", env!("BUILD_TIME")),
         ])
         .build()

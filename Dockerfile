@@ -13,6 +13,7 @@ RUN cargo install --locked cargo-zigbuild cargo-auditable
 RUN rustup target add x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu
 
 ARG TARGETARCH
+ARG TEXAS_BUILD_COMMIT
 COPY . .
 RUN case "$TARGETARCH" in \
       amd64) target=x86_64-unknown-linux-gnu  ;; \

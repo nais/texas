@@ -52,6 +52,7 @@ jobs:
           push: true
           push_ghcr: true
           multi-platform: 'true'
+          build_args: TEXAS_BUILD_COMMIT=${{ github.sha }}
           workload_identity_provider: ${{ secrets.NAIS_IO_WORKLOAD_IDENTITY_PROVIDER }}
       - name: Smoke test image (amd64)
         run: hack/smoke.sh "ghcr.io/nais/texas:${{ steps.build_push_sign.outputs.version }}" linux/amd64
