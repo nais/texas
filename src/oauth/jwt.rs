@@ -199,13 +199,15 @@ impl JwtValidator {
 }
 
 fn validations(issuer: &str, audience: Option<String>) -> HashMap<Algorithm, Validation> {
-    let mut validation = Validation::default();
-    validation.validate_aud = true;
-    validation.validate_exp = true;
-    validation.validate_nbf = true;
+    let mut validation = Validation {
+        validate_aud: true,
+        validate_exp: true,
+        validate_nbf: true,
+        leeway: 60, // 1 minute
+        ..Validation::default()
+    };
     validation.set_required_spec_claims(&["iss", "exp", "iat"]);
     validation.set_issuer(&[issuer]);
-    validation.leeway = 60; // 1 minute
 
     if let Some(audience) = audience {
         validation.set_required_spec_claims(&["iss", "exp", "iat", "aud"]);
@@ -422,7 +424,7 @@ mod tests {
             let token = jsonwebtoken::encode(
                 &header,
                 &HashMap::<String, Value>::new(),
-                &EncodingKey::from_secret(b"secret"),
+                &EncodingKey::from_secret(b"secret").unwrap(),
             )
             .unwrap();
 
@@ -441,7 +443,7 @@ mod tests {
             let token = jsonwebtoken::encode(
                 &jsonwebtoken::Header::new(jsonwebtoken::Algorithm::HS256),
                 &HashMap::<String, Value>::new(),
-                &jsonwebtoken::EncodingKey::from_secret(b"secret"),
+                &jsonwebtoken::EncodingKey::from_secret(b"secret").unwrap(),
             )
             .unwrap();
             let result = validator.validate(&token).await;
