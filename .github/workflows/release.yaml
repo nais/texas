@@ -1,0 +1,97 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. 1.2.3. Defaults to the next version computed from conventional commits."
+        required: false
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  release:
+    name: Release
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+      packages: write
+    env:
+      GHCR_IMAGE: ghcr.io/${{ github.repository_owner }}/texas
+      GAR_IMAGE: europe-north1-docker.pkg.dev/nais-io/nais/images/texas
+    outputs:
+      chart_version: ${{ steps.chart.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # ratchet:jdx/mise-action@v5
+      - name: Check build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusion="$(gh run list --workflow main.yaml --commit "$GITHUB_SHA" --branch master \
+            --limit 1 --json conclusion --jq '.[0].conclusion // ""')"
+          if [ "$conclusion" != "success" ]; then
+            echo "::error ::Build for $GITHUB_SHA has not succeeded (conclusion: '${conclusion:-in progress or missing}'); wait for it and retry."
+            exit 1
+          fi
+      - name: Resolve release info
+        id: info
+        env:
+          VERSION: ${{ inputs.version }}
+        run: mise run ci:release-info ${VERSION:+"$VERSION"}
+      - id: auth
+        name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # ratchet:google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.NAIS_IO_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: gh-texas@nais-io.iam.gserviceaccount.com
+          token_format: access_token
+      - name: Tag images
+        id: image
+        env:
+          GAR_TOKEN: ${{ steps.auth.outputs.access_token }}
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.info.outputs.version }}
+        run: |
+          echo "$GH_TOKEN" | crane auth login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          echo "$GAR_TOKEN" | crane auth login europe-north1-docker.pkg.dev -u oauth2accesstoken --password-stdin
+          mise run ci:tag-images "$VERSION" "$GITHUB_SHA" "$GHCR_IMAGE" "$GAR_IMAGE"
+      - name: Find chart
+        id: chart
+        env:
+          BUILD_VERSION: ${{ steps.image.outputs.build_version }}
+        run: |
+          version="$(mise run ci:find-chart europe-north1-docker.pkg.dev/nais-io/nais/feature/texas "$BUILD_VERSION")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Create GitHub release
+        env:
+          CHANGELOG: ${{ steps.info.outputs.changelog }}
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.info.outputs.version }}
+        run: |
+          printf '%s\n\n### Image\n\n`%s:%s`\n' "$CHANGELOG" "$GHCR_IMAGE" "$VERSION" > notes.md
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file notes.md
+  rollout:
+    name: Rollout
+    needs: release
+    runs-on: fasit-deploy
+    permissions:
+      id-token: write
+    steps:
+      - uses: nais/fasit-deploy@53e433b1bdd08fc622e03a78584c0832c9083bd3 # ratchet:nais/fasit-deploy@v4
+        with:
+          chart: oci://europe-north1-docker.pkg.dev/nais-io/nais/feature/texas
+          version: ${{ needs.release.outputs.chart_version }}
+          targets: |
+            [
+              { "target": { "kind": "tenant" } },
+              { "target": { "kind": "onprem" } }
+            ]

@@ -9,6 +9,8 @@ cargo-binstall = "1.24.0"
 "cargo:cargo-deny" = "0.20.2"
 "cargo:cargo-outdated" = "0.19.0"
 "cargo:cargo-nextest" = "0.9.146"
+"aqua:google/go-containerregistry" = "0.22.1"
+"aqua:orhun/git-cliff" = "2.14.2"
 
 [tasks."build"]
 description = "Build the release binary"
@@ -128,3 +130,12 @@ run = "ratchet update .github/workflows/*.yaml"
 [tasks."actions:upgrade"]
 description = "Upgrade all GitHub actions to the latest version"
 run = "ratchet upgrade .github/workflows/*.yaml"
+
+[tasks."release:preview"]
+description = "Show the next release version and changelog"
+run = "mise run ci:release-info"
+
+[tasks.release]
+description = "Release the latest master commit and roll it out to production tenants"
+usage = 'arg "[version]" help="Override the computed version, e.g. 1.2.3"'
+run = 'gh workflow run release.yaml --ref master ${usage_version:+-f version="$usage_version"}'

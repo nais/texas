@@ -231,3 +231,19 @@ Commit and push the changes.
 ```shell
 mise run security
 ```
+
+### Releasing
+
+Pushes to `master` deploy to the `ci-nais` and `dev-nais` tenants.
+To release the latest `master` commit to all other tenants, wait for its build to succeed and run:
+
+```shell
+mise run release:preview  # show the next version and changelog
+mise run release          # version from conventional commits
+mise run release 1.4.0    # explicit version
+```
+
+Mark breaking changes with `!` or a `BREAKING CHANGE:` footer.
+
+[Releases](https://github.com/nais/texas/releases) are tagged on `ghcr.io/nais/texas` and `europe-north1-docker.pkg.dev/nais-io/nais/images/texas` as `X.Y.Z`, `X.Y` and `X`.
+Other tags are builds from `master`.
