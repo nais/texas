@@ -49,7 +49,7 @@ reqwest-tracing = { version = "0.7", features = ["opentelemetry_0_32"] }
 [dev-dependencies]
 mock_instant = "0.6"
 pretty_assertions = "1"
-rstest = "0.28"
+rstest = "0.29"
 serde_urlencoded = "0.7.1"
 test-log = { version = "0.2", features = ["trace"] }
 testcontainers = { version = "0.28", features = ["http_wait", "properties-config"] }
