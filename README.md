@@ -244,6 +244,7 @@ mise run release 1.4.0    # explicit version
 ```
 
 Mark breaking changes with `!` or a `BREAKING CHANGE:` footer.
+Pull requests get a comment with a preview of the next release.
 
 [Releases](https://github.com/nais/texas/releases) are tagged on `ghcr.io/nais/texas` and `europe-north1-docker.pkg.dev/nais-io/nais/images/texas` as `X.Y.Z`, `X.Y` and `X`.
 Other tags are builds from `master`.
