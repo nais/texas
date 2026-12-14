@@ -31,7 +31,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # ratchet:jdx/mise-action@v5
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # ratchet:jdx/mise-action@v5
       - name: Check build
         env:
           GH_TOKEN: ${{ github.token }}
